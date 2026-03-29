@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Shadow Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Orbitron',sans-serif;
+}
+
+/* BACKGROUND */
+
+body{
+height:100vh;
+overflow:hidden;
+background:url("solo-bg.png") center/cover no-repeat;
+color:white;
+}
+
+/* DARK OVERLAY */
+
+body::after{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+
+background:rgba(0,0,0,0.6);  /* darkness level */
+
+z-index:-2;
+}
+
+/* PARTICLES */
+
+#particles{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+pointer-events:none;
+}
+
+/* SHADOW FLAMES */
+
+.flames{
+position:fixed;
+bottom:-150px;
+width:100%;
+height:600px;
+
+background:radial-gradient(circle at 50% 100%,
+rgba(180,0,255,0.8),
+rgba(120,0,200,0.6),
+transparent 70%);
+
+filter:blur(80px);
+animation:flameMove 2s infinite alternate ease-in-out;
+z-index:-1;
+}
+
+@keyframes flameMove{
+from{transform:scaleY(1);}
+to{transform:scaleY(1.5);}
+}
+
+/* DASHBOARD */
+
+.dashboard{
+position:relative;
+z-index:2;
+height:100vh;
+
+display:grid;
+grid-template-columns:300px 1fr;
+gap:20px;
+
+padding:20px;
+}
+
+/* LEFT / RIGHT */
+
+.left{
+display:grid;
+grid-template-rows:1fr 1fr;
+gap:20px;
+}
+
+.right{
+display:grid;
+grid-template-rows:min-content;
+gap:20px;
+}
+
+/* CARD */
+
+/* CARD ENTRY ANIMATION */
+.card{
+background:transparent;
+border:2px solid rgba(180,0,255,0.6);
+border-radius:20px;
+padding:20px;
+position:relative;
+
+box-shadow:
+0 0 10px rgba(180,0,255,0.6),
+0 0 25px rgba(140,0,255,0.5);
+
+transition:0.3s;
+
+
+opacity:0;
+animation:cardShow 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cardShow{
+to{
+opacity:1;
+transform:translate(0,0);
+}
+}
+
+/* directions */
+.from-left{
+transform:translateX(-120px);
+}
+
+.from-right{
+transform:translateX(120px);
+}
+
+.from-top{
+transform:translateY(-120px);
+}
+
+.delay-1{animation-delay:0.2s;}
+.delay-2{animation-delay:0.4s;}
+.delay-3{animation-delay:0.6s;}
+.delay-4{animation-delay:0.8s;}
+.delay-5{animation-delay:1s;}
+
+.card:hover{
+box-shadow:
+0 0 20px rgba(200,0,255,0.9),
+0 0 45px rgba(180,0,255,0.8);
+}
+
+/* HUNTER STATUS */
+
+.level-circle{
+
+width:120px;
+height:120px;
+
+border-radius:50%;
+
+border:10px solid rgba(255,255,255,0.2);
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+font-size:38px;
+
+margin:auto;
+margin-top:10px;
+}
+
+/* XP BAR */
+
+.xp-bar{
+height:10px;
+background:#222;
+border-radius:10px;
+margin-top:10px;
+overflow:hidden;
+}
+
+.xp-fill{
+height:10px;
+width:0%;
+
+background:linear-gradient(
+90deg,
+#00ff9c,
+#00ffc3,
+#00ff9c
+);
+
+background-size:200% 100%;
+
+border-radius:10px;
+
+animation:xpFlow 2s linear infinite;
+}
+
+@keyframes xpFlow{
+0%{
+background-position:0% 0%;
+}
+
+100%{
+background-position:200% 0%;
+}
+}
+
+@keyframes xpGlow{
+0%{filter:brightness(1)}
+50%{filter:brightness(1.6)}
+100%{filter:brightness(1)}
+}
+
+/* INPUT */
+
+input,textarea{
+
+width:100%;
+
+margin-top:10px;
+
+padding:10px;
+
+border:1px solid rgba(255,255,255,0.3);
+
+border-radius:10px;
+
+background:transparent;
+
+color:white;
+}
+
+textarea{
+height:70px;
+resize:none;
+}
+
+/* BUTTON */
+
+button{
+
+width:100%;
+
+margin-top:10px;
+
+padding:10px;
+
+border:none;
+
+border-radius:10px;
+
+background:black;
+
+color:white;
+
+cursor:pointer;
+}
+
+button:hover{
+background:#111;
+}
+
+/* ARCHIVE */
+
+.upload{
+max-height:fit-content;
+max-width:100%;
+padding-right:8px;
+}
+.archive-card{
+max-height:480px;       /* fixed height only for archive card */
+display:flex;
+flex-direction:column;
+}
+
+.archive{
+flex:1;
+overflow-y:auto;       /* scroll only inside archive */
+padding-right:8px;
+}
+
+.archive::-webkit-scrollbar{
+width:6px;
+}
+
+.archive::-webkit-scrollbar-thumb{
+background:#9a2bff;
+border-radius:10px;
+}
+
+.archive::-webkit-scrollbar-track{
+background:transparent;
+}
+
+.code-item{
+
+border:1px solid rgba(255,255,255,0.25);
+
+padding:8px;
+
+margin-top:8px;
+
+border-radius:6px;
+
+font-size:12px;
+}
+
+/* LEETCODE */
+#rank{
+color:#d9a6ff;
+text-shadow:0 0 10px #a200ff;
+font-weight:600;
+}
+.lc-circle{
+width:160px;
+height:160px;
+margin:auto;
+position:relative;
+}
+
+#totalCenter{
+
+position:absolute;
+
+top:50%;
+left:50%;
+
+transform:translate(-50%,-50%);
+
+font-size:22px;
+font-weight:600;
+}
+
+.lc-stats{
+margin-top:10px;
+text-align:center;
+font-size:14px;
+line-height:1.6;
+}
+
+/* LOGOUT */
+
+.logout-btn{
+
+margin-top:15px;
+
+padding:8px 22px;
+
+font-size:12px;
+
+color:white;
+
+background:rgba(0,0,0,0.35);
+
+border:1px solid rgba(255,255,255,0.25);
+
+border-radius:20px;
+
+cursor:pointer;
+}
+
+.logout-btn:hover{
+
+background:rgba(0,0,0,0.55);
+
+border:1px solid rgba(255,255,255,0.5);
+}
+.profile-card{
+    width:fit-content;
+    max-height:1000px;
+    box-shadow:0 0 20px rgba(176,38,255,0.6);
+}
+.profile-content{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    margin-top:10px;
+}
+
+.profile-avatar{
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    border:2px solid #b026ff;
+    box-shadow:0 0 15px #b026ff;
+}
+
+.profile-info{
+    text-align:center;
+    font-size:14px;
+}
+
+.profile-info span{
+    color:#d88cff;
+    font-weight:bold;
+}
+.right-card{
+    grid-column:3;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+<div class="flames"></div>
+
+<div class="dashboard">
+
+<div class="left">
+
+<div class="card from-left delay-1">
+
+<pre><h3>     HUNTER STATUS</h3></pre>
+
+<div class="level-circle" id="level">1</div>
+
+<p style="text-align:center;margin-top:10px;">
+XP: <span id="xp">0</span> / 100
+</p>
+
+<p style="text-align:center;margin-top:5px;">
+Rank: <span id="rank">E</span>
+</p>
+
+<div class="xp-bar">
+<div class="xp-fill" id="xpFill"></div>
+</div>
+<br>
+
+<p style="text-align:center;margin-top:10px;">
+Codes Uploaded: <span id="count">0</span>
+</p>
+
+</div>
+
+<div class="card from-left delay-2" onclick="openLeetCode()" style="cursor:pointer;">
+
+<pre><h3 id="lcTitle">     LEETCODE PORTAL</h3></pre>
+<br>
+
+<div class="lc-circle">
+
+<canvas id="leetcodeChart"></canvas>
+
+<div id="totalCenter">0</div>
+
+</div>
+
+<div class="lc-stats">
+<br>
+<p><b>🟢 Easy: <span id="easy">0</span></b></p>
+<p><b>🟡 Medium: <span id="medium">0</span></b></p>
+<p><b>🔴 Hard: <span id="hard">0</span></b></p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="right">
+
+<div class="card upload from-top delay-4">
+
+<h3>Upload Code</h3>
+
+<input id="title" placeholder="Title">
+
+<textarea id="code" placeholder="Paste your code"></textarea>
+
+<button onclick="uploadCode()">Upload</button>
+</div>
+<div class="card archive-card from-top delay-5">
+<h3>Archive</h3>
+<div class="archive">
+<div id="archiveList"></div>
+</div>
+</div>
+
+</div>
+
+<div class="card profile-card right-card from-right delay-3">
+
+    <pre><h2>                   Hunter Profile</h2></pre>
+    <br>
+
+    <div class="profile-content">
+
+        <img src="avatar.png" class="profile-avatar">
+        <br>
+        <div class="profile-info">
+            <pre><h2 style="text-align:center;margin-top:10px;">Name: <span id="usernameDisplay"></span></h2></pre>
+            <h2 style="text-align:center;margin-top:5px;">
+            Rank: <span id="profileRank">E</span>
+            </h2>
+            <h2 style="text-align:center;margin-top:5px;">Level: <span id="profileLevel">1</span></h2>
+            <input id="leetcodeInput" placeholder="Paste LeetCode Profile URL">
+            <button onclick="saveLeetCode()">Save LeetCode</button>
+            <button class="logout-btn" onclick="logout()">LOGOUT</button>
+        </div>
+
+    </div>
+
+</div>
+<audio id="ariseSound" src="arise.mp3" preload="auto"></audio>
+</div>
+
+<script>
+  
+
+function updateRank(){
+
+let rank="E";
+
+if(level>=10) rank="D";
+if(level>=25) rank="C";
+if(level>=37) rank="B";
+if(level>=50) rank="A";
+if(level>=75) rank="S";
+
+document.getElementById("rank").innerText = rank;
+document.getElementById("profileRank").innerText = rank;
+
+}
+/* PARTICLES */
+
+const canvas=document.getElementById("particles");
+
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+
+for(let i=0;i<120;i++){
+
+particles.push({
+
+x:Math.random()*canvas.width,
+
+y:Math.random()*canvas.height,
+
+size:Math.random()*3+1,
+
+speed:Math.random()*1+0.5
+
+});
+}
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="rgba(180,0,255,0.8)";
+
+particles.forEach(p=>{
+
+ctx.beginPath();
+
+ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+
+ctx.fill();
+
+p.y-=p.speed;
+
+if(p.y<0){
+
+p.y=canvas.height;
+
+p.x=Math.random()*canvas.width;
+
+}
+});
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+function playAriseSound(){
+    const audio = document.getElementById("ariseSound");
+    audio.volume = 1;
+
+    audio.play().catch(() => {
+        document.body.addEventListener("click", function playOnce(){
+            audio.play();
+            document.body.removeEventListener("click", playOnce);
+        });
+    });
+}
+
+let xp=0;
+let level=1;
+let count=0;
+
+const token=localStorage.getItem("shadowToken");
+
+if(!token){
+window.location.href="login.html";
+}
+
+function updateStats(){
+
+document.getElementById("xp").innerText = xp;
+
+document.getElementById("level").innerText = level;
+document.getElementById("profileLevel").innerText = level;
+
+document.getElementById("count").innerText = count;
+
+document.getElementById("xpFill").style.width = xp + "%";
+
+updateRank();
+
+}
+
+async function loadProfile(){
+
+const res = await fetch("/profile",{headers:{Authorization:token}});
+const data = await res.json();
+
+xp = data.xp;
+level = data.level;
+
+updateStats();
+
+if(data.leetcode){
+localStorage.setItem("leetcodeProfile", data.leetcode);
+
+const username = data.leetcode.split("/").filter(Boolean).pop();
+fetchLeetCodeStats(username);
+}
+
+}
+
+async function addXP(){
+const res=await fetch("/add-xp",{method:"POST",headers:{Authorization:token}});
+const data=await res.json();
+xp=data.xp;
+level=data.level;
+updateStats();
+}
+
+async function uploadCode(){
+
+const title=document.getElementById("title").value;
+
+const code=document.getElementById("code").value;
+
+if(!title||!code) return alert("Fill fields");
+
+await fetch("/upload-code",{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json",
+
+Authorization:token
+
+},
+
+body:JSON.stringify({title,code})
+
+});
+
+count++;
+
+addXP();
+
+loadArchive();
+
+}
+
+async function loadArchive(){
+
+const res=await fetch("/codes",{headers:{Authorization:token}});
+
+const codes=await res.json();
+
+const archive=document.getElementById("archiveList");
+
+archive.innerHTML="";
+
+codes.forEach(c=>{
+
+const div=document.createElement("div");
+
+div.className="code-item";
+
+div.innerText=c.title;
+
+archive.appendChild(div);
+
+});
+
+}
+
+let lcChart;
+
+function createLeetCodeChart(e,m,h){
+
+const ctx=document.getElementById("leetcodeChart");
+
+if(lcChart) lcChart.destroy();
+
+lcChart=new Chart(ctx,{
+
+type:"doughnut",
+
+data:{
+
+labels:["Easy","Medium","Hard"],
+
+datasets:[{
+
+data:[e,m,h],
+
+backgroundColor:["#00ff9c","#ffc400","#ff4d4d"],
+
+borderWidth:0
+
+}]
+
+},
+
+options:{
+
+cutout:"65%",
+
+plugins:{legend:{display:false}}
+
+}
+
+});
+
+document.getElementById("totalCenter").innerText=e+m+h;
+
+}
+
+async function fetchLeetCodeStats(username){
+
+try{
+
+const res=await fetch("/leetcode/"+username);
+
+const data=await res.json();
+
+const stats=data.data.matchedUser.submitStatsGlobal.acSubmissionNum;
+
+let easy=stats[1].count;
+
+let medium=stats[2].count;
+
+let hard=stats[3].count;
+
+document.getElementById("easy").innerText=easy;
+
+document.getElementById("medium").innerText=medium;
+
+document.getElementById("hard").innerText=hard;
+
+createLeetCodeChart(easy,medium,hard);
+
+}catch{
+
+document.getElementById("lcTitle").innerText="         Failed to Load";
+
+}
+
+}
+
+window.onload=function(){
+
+loadProfile();
+loadArchive();
+playAriseSound();
+
+let url=localStorage.getItem("leetcodeProfile");
+
+if(url){
+
+const username=url.split("/").filter(Boolean).pop();
+
+fetchLeetCodeStats(username);
+
+}
+
+}
+
+function logout(){
+
+localStorage.removeItem("shadowToken");
+
+window.location.href="login.html";
+
+}
+
+function openLeetCode(){
+
+let url = localStorage.getItem("leetcodeProfile");
+
+if(url){
+    window.open(url, "_blank");
+}else{
+    alert("LeetCode profile not set");
+}
+
+}
+
+const username = localStorage.getItem("username");
+
+if(username){
+document.getElementById("usernameDisplay").textContent = username;
+}
+
+async function saveLeetCode(){
+
+const url = document.getElementById("leetcodeInput").value;
+
+if(!url) return alert("Enter LeetCode URL");
+
+await fetch("/set-leetcode",{
+    method:"POST",
+    headers:{
+        "Content-Type":"application/json",
+        Authorization:token
+    },
+    body:JSON.stringify({ leetcode:url })
+});
+
+localStorage.setItem("leetcodeProfile",url);
+
+alert("LeetCode profile saved");
+
+}
+
+</script>
+
+</body>
+</html>
